@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TechStock.API</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\TechStock\Models\*.cs" Exclude="..\TechStock\Models\Procesamiento.cs" Link="Models\Compartidos\%(Filename)%(Extension)" />
+    <Compile Include="..\TechStock\Interfaces\*.cs" Link="Models\Compartidos\Interfaces\%(Filename)%(Extension)" />
+    <Compile Include="..\TechStock\Helpers\ValidadorHelper.cs" Link="Models\Compartidos\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="dbconfig*.json" />
+    <None Include="dbconfig.example.json" />
+  </ItemGroup>
+
+</Project>

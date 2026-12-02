@@ -1,0 +1,13 @@
+{
+  "BaseDatos": {
+    "Servidor": "localhost",
+    "Puerto": 3306,
+    "Nombre": "techstock",
+    "Usuario": "techstock_app",
+    "Contrasena": "techstock_app",
+    "ModoSsl": "Preferred",
+    "TiempoEsperaConexion": 10,
+
+    "Url": ""
+  }
+}
