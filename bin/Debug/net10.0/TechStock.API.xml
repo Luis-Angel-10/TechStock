@@ -1,0 +1,230 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TechStock.API</name>
+    </assembly>
+    <members>
+        <member name="T:TechStock.Models.Accesorio">
+            <summary>
+            CLASE DERIVADA 2: accesorios (teclados, mouse, audífonos alámbricos...).
+            Dato propio: con qué sistemas o equipos es compatible.
+            </summary>
+        </member>
+        <member name="T:TechStock.Models.Categoria">
+            <summary>
+            Categoría de productos. Hereda de EntidadBase.
+            </summary>
+        </member>
+        <member name="P:TechStock.Models.Categoria.CantidadProductos">
+            <summary>Cantidad de productos asociados (calculada en la consulta).</summary>
+        </member>
+        <member name="T:TechStock.Models.Componente">
+            <summary>
+            CLASE DERIVADA 3: componentes internos (SSD, memoria RAM, tarjetas de video...).
+            Dato propio: especificación técnica (interfaz, velocidad, capacidad).
+            </summary>
+        </member>
+        <member name="T:TechStock.Models.ConvertidorDto">
+            <summary>
+            Convierte entre los modelos del dominio y los DTO que viajan en JSON.
+            Al pasar de DTO a modelo se usan los "set" con validación; todos los errores
+            se reúnen y se lanzan juntos como ArgumentException (la API responde 400).
+            Se comparte con TechStock.API.
+            </summary>
+        </member>
+        <member name="T:TechStock.Models.ProductoDto">
+            <summary>Producto de cualquier tipo. "Tipo" es el código ELECTRONICO, ACCESORIO o COMPONENTE.</summary>
+        </member>
+        <member name="P:TechStock.Models.ProductoDto.GarantiaMeses">
+            <summary>Solo para ELECTRONICO.</summary>
+        </member>
+        <member name="P:TechStock.Models.ProductoDto.Compatibilidad">
+            <summary>Solo para ACCESORIO.</summary>
+        </member>
+        <member name="P:TechStock.Models.ProductoDto.EspecificacionTecnica">
+            <summary>Solo para COMPONENTE.</summary>
+        </member>
+        <member name="T:TechStock.Models.MovimientoDto">
+            <summary>Movimiento de inventario. "Tipo" es ENTRADA o SALIDA.</summary>
+        </member>
+        <member name="T:TechStock.Models.EstadoApiDto">
+            <summary>Respuesta de GET /api/estado: confirma que la API llega a MySQL.</summary>
+        </member>
+        <member name="T:TechStock.Models.ElementoInventario">
+            <summary>
+            CLASE ABSTRACTA 2: producto que se vende en TechStock.
+            No se puede instanciar directamente; solo a través de sus clases derivadas
+            (ProductoElectronico, Accesorio y Componente).
+            Implementa IInventariable y, por herencia, IValidable.
+            </summary>
+        </member>
+        <member name="P:TechStock.Models.ElementoInventario.NombreCategoria">
+            <summary>Nombre de la categoría obtenido mediante JOIN con la tabla categorias.</summary>
+        </member>
+        <member name="P:TechStock.Models.ElementoInventario.CodigoTipo">
+            <summary>Código que se guarda en la columna productos.tipo.</summary>
+        </member>
+        <member name="P:TechStock.Models.ElementoInventario.TipoDescripcion">
+            <summary>Nombre del tipo para mostrar en pantalla.</summary>
+        </member>
+        <member name="P:TechStock.Models.ElementoInventario.TiempoRevisionMs">
+            <summary>Tiempo (ms) que tarda la revisión simulada en la página Procesamiento.</summary>
+        </member>
+        <member name="M:TechStock.Models.ElementoInventario.ObtenerDetalleEspecifico">
+            <summary>Dato propio de cada clase derivada, listo para mostrarse.</summary>
+        </member>
+        <member name="M:TechStock.Models.ElementoInventario.ValidarDatosEspecificos(System.Collections.Generic.List{System.String})">
+            <summary>Validaciones propias de cada clase derivada.</summary>
+        </member>
+        <member name="T:TechStock.Models.EntidadBase">
+            <summary>
+            CLASE ABSTRACTA 1: raíz de todas las entidades que se guardan en MySQL.
+            Encapsula el identificador y la fecha de creación con validaciones
+            y obliga a cada entidad a describirse y validarse a sí misma.
+            </summary>
+        </member>
+        <member name="P:TechStock.Models.EntidadBase.EsNueva">
+            <summary>Verdadero cuando la entidad aún no existe en la base de datos.</summary>
+        </member>
+        <member name="M:TechStock.Models.EntidadBase.Describir">
+            <summary>Texto breve que describe la entidad. Cada clase derivada decide cómo.</summary>
+        </member>
+        <member name="M:TechStock.Models.EntidadBase.Validar">
+            <summary>Reglas de negocio de la entidad (implementación de IValidable).</summary>
+        </member>
+        <member name="T:TechStock.Models.MovimientoInventario">
+            <summary>
+            Entrada o salida de mercancía de un producto. Hereda de EntidadBase.
+            </summary>
+        </member>
+        <member name="P:TechStock.Models.MovimientoInventario.Variacion">
+            <summary>Cambio que produce en las existencias: positivo o negativo.</summary>
+        </member>
+        <member name="T:TechStock.Models.ProductoElectronico">
+            <summary>
+            CLASE DERIVADA 1: equipos electrónicos (laptops, monitores, audífonos inalámbricos...).
+            Dato propio: meses de garantía.
+            </summary>
+        </member>
+        <member name="T:TechStock.Models.ProductoFactory">
+            <summary>
+            Crea la clase derivada correcta a partir del código guardado en productos.tipo.
+            Devuelve siempre el tipo base ElementoInventario (polimorfismo).
+            </summary>
+        </member>
+        <member name="P:TechStock.Models.ProductoFactory.Tipos">
+            <summary>Tipos disponibles para el formulario: (código, nombre visible).</summary>
+        </member>
+        <member name="T:TechStock.Models.ProductoCategoriaReporte">
+            <summary>Fila del reporte 1: producto con el nombre de su categoría (INNER JOIN).</summary>
+        </member>
+        <member name="T:TechStock.Models.ResumenCategoriaReporte">
+            <summary>Fila del reporte 2: resumen agrupado por categoría (LEFT JOIN + GROUP BY).</summary>
+        </member>
+        <member name="T:TechStock.Interfaces.IInventariable">
+            <summary>
+            Contrato para los elementos que tienen existencias físicas en el almacén.
+            </summary>
+        </member>
+        <member name="P:TechStock.Interfaces.IInventariable.StockMinimo">
+            <summary>Cantidad mínima que debe haber en almacén antes de reabastecer.</summary>
+        </member>
+        <member name="M:TechStock.Interfaces.IInventariable.RegistrarEntrada(System.Int32)">
+            <summary>Aumenta las existencias. La cantidad debe ser mayor que cero.</summary>
+        </member>
+        <member name="M:TechStock.Interfaces.IInventariable.RegistrarSalida(System.Int32)">
+            <summary>Disminuye las existencias. No permite dejar existencias negativas.</summary>
+        </member>
+        <member name="M:TechStock.Interfaces.IInventariable.CalcularValorInventario">
+            <summary>Valor monetario de las existencias del elemento.</summary>
+        </member>
+        <member name="T:TechStock.Interfaces.IRepositorio`1">
+            <summary>
+            Operaciones CRUD comunes a cualquier entidad persistida en MySQL.
+            La restricción "where T : EntidadBase" garantiza que T tenga Id y sea validable.
+            </summary>
+        </member>
+        <member name="T:TechStock.Interfaces.IValidable">
+            <summary>
+            Contrato para las entidades que pueden revisar sus propias reglas de negocio
+            antes de guardarse en la base de datos.
+            </summary>
+        </member>
+        <member name="M:TechStock.Interfaces.IValidable.Validar">
+            <summary>Devuelve la lista de errores encontrados. Vacía si el objeto es válido.</summary>
+        </member>
+        <member name="P:TechStock.Interfaces.IValidable.EsValido">
+            <summary>Indica si el objeto no tiene errores de validación.</summary>
+        </member>
+        <member name="T:TechStock.Helpers.ValidadorHelper">
+            <summary>
+            Utilidades de validación compartidas por ViewModels y repositorios.
+            </summary>
+        </member>
+        <member name="M:TechStock.Helpers.ValidadorHelper.ObtenerErrores``1(``0)">
+            <summary>
+            MÉTODO GENÉRICO con restricción: acepta cualquier tipo que implemente IValidable.
+            Se usa con Categoria (CategoriasViewModel), ElementoInventario (ProductoFormularioViewModel)
+            y MovimientoInventario (a través de RepositorioBase&lt;T&gt;).
+            </summary>
+        </member>
+        <member name="M:TechStock.Helpers.ValidadorHelper.AsegurarValido``1(``0)">
+            <summary>Lanza una excepción si la entidad no es válida (última defensa antes de MySQL).</summary>
+        </member>
+        <member name="M:TechStock.Helpers.ValidadorHelper.IntentarAsignar(System.Action,System.Collections.Generic.List{System.String})">
+            <summary>
+            Ejecuta una asignación a una propiedad con validación y guarda el mensaje si falla.
+            Permite mostrar todos los errores del formulario a la vez.
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>
