@@ -1,6 +1,0 @@
-ProjectPath=C:\Proyecto_Programación\TechStock\TechStock\TechStock.csproj
-TargetFramework=net10.0-maccatalyst
-Configuration=Debug
-RuntimeIdentifier=maccatalyst-x64
-MauiWorkloadVersion=10.0.110
-DebugSymbols=true

@@ -1,6 +1,0 @@
-ProjectPath=C:\TechStock\TechStock\TechStock.csproj
-TargetFramework=net10.0-windows10.0.19041.0
-Configuration=Debug
-RuntimeIdentifier=win-x64
-MauiWorkloadVersion=10.0.110
-DebugSymbols=true
