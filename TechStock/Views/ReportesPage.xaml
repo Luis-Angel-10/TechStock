@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TechStock.ViewModels"
+             xmlns:m="clr-namespace:TechStock.Models"
+             x:Class="TechStock.Views.ReportesPage"
+             x:DataType="vm:ReportesViewModel"
+             Title="{Binding Titulo}">
+
+    <ContentPage.Resources>
+        <Style x:Key="Pestana" TargetType="Button" BasedOn="{StaticResource BotonAccesoRapido}">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="MinimumHeightRequest" Value="48" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+            <Setter Property="HorizontalOptions" Value="Fill" />
+        </Style>
+
+        <Style x:Key="ValorTarjeta" TargetType="Label">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{StaticResource TextoPrincipal}" />
+            <Setter Property="LineBreakMode" Value="NoWrap" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16,16,16,24" Spacing="14">
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="Reportes" Style="{StaticResource TituloPagina}" />
+                        <Label Text="{Binding ResumenReporte}" Style="{StaticResource SubtituloPagina}"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Actualizar" Style="{StaticResource BotonSecundario}"
+                            Command="{Binding CargarCommand}" VerticalOptions="Center" />
+                </Grid>
+
+                <VerticalStackLayout Spacing="8">
+                    <Button Text="1 · Productos y categoría" Style="{StaticResource Pestana}"
+                            Command="{Binding SeleccionarReporteCommand}" CommandParameter="1">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding MostrarReporte1}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                <Setter Property="BorderColor" Value="{StaticResource Primary}" />
+                                <Setter Property="TextColor" Value="White" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="2 · Resumen por categoría" Style="{StaticResource Pestana}"
+                            Command="{Binding SeleccionarReporteCommand}" CommandParameter="2">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding MostrarReporte2}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                <Setter Property="BorderColor" Value="{StaticResource Primary}" />
+                                <Setter Property="TextColor" Value="White" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="3 · Movimientos" Style="{StaticResource Pestana}"
+                            Command="{Binding SeleccionarReporteCommand}" CommandParameter="3">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding MostrarReporte3}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                <Setter Property="BorderColor" Value="{StaticResource Primary}" />
+                                <Setter Property="TextColor" Value="White" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </VerticalStackLayout>
+
+                <Button Text="Exportar PDF" Style="{StaticResource BotonPrimario}"
+                        Command="{Binding ExportarPdfCommand}" IsEnabled="{Binding NoEstaOcupado}"
+                        MinimumHeightRequest="48" HorizontalOptions="Fill" />
+
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding MostrarReporte1}"
+                                     BindableLayout.ItemsSource="{Binding ProductosConCategoria}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="m:ProductoCategoriaReporte">
+                            <Border Style="{StaticResource Tarjeta}" Padding="14,12">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="{Binding Producto}" Style="{StaticResource TituloTarjeta}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Style="{StaticResource TextoSecundario}" LineBreakMode="WordWrap">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding Categoria}" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                                                <Span Text=" · " />
+                                                <Span Text="{Binding Tipo}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                    <BoxView HeightRequest="1" Color="{StaticResource Borde}" Margin="0,2" />
+                                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+                                        <Label Text="Precio" Style="{StaticResource EtiquetaKpi}" FontSize="12" />
+                                        <Label Grid.Row="1" Text="{Binding Precio, StringFormat='{0:C}'}"
+                                               Style="{StaticResource ValorTarjeta}" FontSize="15" />
+                                        <Label Grid.Column="1" Text="Existencias" Style="{StaticResource EtiquetaKpi}" FontSize="12" />
+                                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Existencias, StringFormat='{0} pzas'}"
+                                               Style="{StaticResource ValorTarjeta}" FontSize="15" />
+                                        <Label Grid.Column="2" Text="Valor total" Style="{StaticResource EtiquetaKpi}" FontSize="12"
+                                               HorizontalTextAlignment="End" />
+                                        <Label Grid.Row="1" Grid.Column="2" Text="{Binding ValorInventario, StringFormat='{0:C}'}"
+                                               Style="{StaticResource ValorTarjeta}" FontSize="15"
+                                               TextColor="{StaticResource Primary}" HorizontalTextAlignment="End" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding MostrarReporte2}"
+                                     BindableLayout.ItemsSource="{Binding ResumenPorCategoria}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="m:ResumenCategoriaReporte">
+                            <Border Style="{StaticResource Tarjeta}" Padding="14,12">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{Binding Categoria}" Style="{StaticResource TituloTarjeta}"
+                                           LineBreakMode="WordWrap" />
+                                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                                        <Label Text="Productos" Style="{StaticResource EtiquetaKpi}" />
+                                        <Label Grid.Row="1" Text="{Binding TotalProductos}" Style="{StaticResource ValorTarjeta}" />
+                                        <Label Grid.Column="1" Text="Piezas" Style="{StaticResource EtiquetaKpi}" />
+                                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding TotalExistencias}" Style="{StaticResource ValorTarjeta}" />
+                                    </Grid>
+                                    <BoxView HeightRequest="1" Color="{StaticResource Borde}" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <Label Text="Valor del inventario" Style="{StaticResource EtiquetaKpi}"
+                                               VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding ValorInventario, StringFormat='{0:C}'}"
+                                               Style="{StaticResource ValorTarjeta}" TextColor="{StaticResource Primary}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding MostrarReporte3}"
+                                     BindableLayout.ItemsSource="{Binding MovimientosDetallados}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="m:MovimientoInventario">
+                            <Border Style="{StaticResource Tarjeta}" Padding="14,12">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+                                    <Label Text="{Binding NombreProducto}" Style="{StaticResource TituloTarjeta}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Grid.Column="1" Text="{Binding CantidadConSigno}" FontSize="18" FontAttributes="Bold"
+                                           LineBreakMode="NoWrap" VerticalOptions="Start"
+                                           TextColor="{StaticResource Peligro}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding EsEntrada}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Exito}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource TextoSecundario}" LineBreakMode="WordWrap">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding NombreCategoria}" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                                                <Span Text=" · " />
+                                                <Span Text="{Binding Tipo}" />
+                                                <Span Text=" · " />
+                                                <Span Text="{Binding Motivo}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                    <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Fecha, StringFormat='{0:dd/MM/yyyy HH:mm}'}"
+                                           Style="{StaticResource TextoSecundario}" FontSize="12" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator IsRunning="{Binding EstaOcupado}" IsVisible="{Binding EstaOcupado}"
+                           Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

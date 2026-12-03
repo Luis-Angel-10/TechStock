@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TechStock.ViewModels"
+             xmlns:m="clr-namespace:TechStock.Models"
+             x:Class="TechStock.Views.ProductosPage"
+             x:DataType="vm:ProductosViewModel"
+             Title="{Binding Titulo}">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20,20,20,0" RowSpacing="12">
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <VerticalStackLayout>
+                <Label Text="Productos" Style="{StaticResource TituloPagina}" />
+                <Label Text="{Binding Resumen}" Style="{StaticResource SubtituloPagina}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1" Text="+ Nuevo producto" Style="{StaticResource BotonPrimario}"
+                    Command="{Binding NuevoCommand}" VerticalOptions="Center" />
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource Tarjeta}" Padding="4">
+            <SearchBar Placeholder="Buscar por nombre, categoría o tipo..."
+                       Text="{Binding TextoBusqueda}"
+                       SearchCommand="{Binding BuscarCommand}"
+                       BackgroundColor="Transparent" />
+        </Border>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Productos}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="{OnIdiom Phone=1, Default=2}"
+                                 VerticalItemSpacing="12" HorizontalItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" Margin="0,40" Spacing="6">
+                    <Label Text="No se encontraron productos" Style="{StaticResource TituloSeccion}" HorizontalOptions="Center" />
+                    <Label Text="Registre un producto nuevo o cambie la búsqueda." Style="{StaticResource TextoSecundario}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:ElementoInventario">
+                    <Border Style="{StaticResource Tarjeta}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProductosViewModel}}, Path=VerDetalleCommand, x:DataType=vm:ProductosViewModel}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="6" ColumnSpacing="10">
+                            <Label Text="{Binding Nombre}" Style="{StaticResource TituloTarjeta}" />
+                            <Label Grid.Column="1" Text="{Binding Precio, StringFormat='{0:C}'}"
+                                   FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+
+                            <HorizontalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="6">
+                                <Border Style="{StaticResource Chip}">
+                                    <Label Text="{Binding TipoDescripcion}" Style="{StaticResource TextoChip}" />
+                                </Border>
+                                <Border Style="{StaticResource Chip}" BackgroundColor="{StaticResource Gray100}">
+                                    <Label Text="{Binding NombreCategoria}" Style="{StaticResource TextoChip}" TextColor="{StaticResource Gray600}" />
+                                </Border>
+                            </HorizontalStackLayout>
+
+                            <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding DetalleEspecifico}" Style="{StaticResource TextoSecundario}" />
+
+                            <Label Grid.Row="3" Grid.ColumnSpan="2" FontSize="13" TextColor="{StaticResource Exito}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Existencias: " />
+                                        <Span Text="{Binding Existencias}" FontAttributes="Bold" />
+                                        <Span Text=" · " />
+                                        <Span Text="{Binding EstadoStock}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding RequiereReabastecimiento}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource Peligro}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <HorizontalStackLayout Grid.Row="4" Grid.ColumnSpan="2" Spacing="8" HorizontalOptions="End">
+                                <Button Text="Ver detalle" Style="{StaticResource BotonPequeno}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProductosViewModel}}, Path=VerDetalleCommand, x:DataType=vm:ProductosViewModel}"
+                                        CommandParameter="{Binding .}" />
+                                <Button Text="Editar" Style="{StaticResource BotonPequeno}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProductosViewModel}}, Path=EditarCommand, x:DataType=vm:ProductosViewModel}"
+                                        CommandParameter="{Binding .}" />
+                                <Button Text="Eliminar" Style="{StaticResource BotonPequenoPeligro}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProductosViewModel}}, Path=EliminarCommand, x:DataType=vm:ProductosViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="20" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="2" IsRunning="{Binding EstaOcupado}" IsVisible="{Binding EstaOcupado}"
+                           Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

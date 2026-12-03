@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TechStock.ViewModels"
+             xmlns:m="clr-namespace:TechStock.Models"
+             x:Class="TechStock.Views.ProcesamientoPage"
+             x:DataType="vm:ProcesamientoViewModel"
+             Title="{Binding Titulo}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="20,20,20,0" RowSpacing="12">
+
+        <VerticalStackLayout>
+            <Label Text="Revisión concurrente del inventario" Style="{StaticResource TituloPagina}" />
+            <Label Style="{StaticResource SubtituloPagina}"
+                   Text="Cada producto se revisa en segundo plano. El tiempo de revisión depende de su tipo (electrónico 1.2 s, componente 0.9 s, accesorio 0.5 s)." />
+        </VerticalStackLayout>
+
+        <Border Grid.Row="1" Style="{StaticResource Tarjeta}">
+            <FlexLayout Wrap="Wrap" AlignItems="Center">
+                <HorizontalStackLayout Spacing="8" Margin="0,0,20,8">
+                    <Label Text="Rondas de revisión:" VerticalOptions="Center" TextColor="{StaticResource TextoPrincipal}" />
+                    <Label Text="{Binding Rondas}" FontAttributes="Bold" FontSize="18" VerticalOptions="Center" TextColor="{StaticResource Primary}" />
+                    <Stepper Minimum="1" Maximum="5" Increment="1" Value="{Binding Rondas}"
+                             IsEnabled="{Binding NoEnEjecucion}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="10" Margin="0,0,20,8">
+                    <Button Text="▶ Iniciar revisión" Style="{StaticResource BotonPrimario}" Command="{Binding IniciarCommand}" />
+                    <Button Text="■ Cancelar" Style="{StaticResource BotonPeligro}" Command="{Binding CancelarCommand}" />
+                </HorizontalStackLayout>
+                <ActivityIndicator IsRunning="{Binding EnEjecucion}" IsVisible="{Binding EnEjecucion}"
+                                   Color="{StaticResource Primary}" Margin="0,0,0,8" />
+            </FlexLayout>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Tarjeta}">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{Binding Estado}" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
+                    <Label Grid.Column="1" Text="{Binding TextoProgreso}" TextColor="{StaticResource Primary}" FontAttributes="Bold" />
+                </Grid>
+                <ProgressBar Progress="{Binding Progreso}" ProgressColor="{StaticResource Primary}" HeightRequest="10" />
+            </VerticalStackLayout>
+        </Border>
+
+        <FlexLayout Grid.Row="3" Wrap="Wrap">
+            <Border Style="{StaticResource TarjetaKpi}">
+                <VerticalStackLayout>
+                    <Label Text="Procesados (Interlocked)" Style="{StaticResource EtiquetaKpi}" />
+                    <Label Text="{Binding Procesados}" Style="{StaticResource ValorKpi}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource TarjetaKpi}">
+                <VerticalStackLayout>
+                    <Label Text="Con alerta (Interlocked)" Style="{StaticResource EtiquetaKpi}" />
+                    <Label Text="{Binding ConAlerta}" Style="{StaticResource ValorKpi}" TextColor="{StaticResource Peligro}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource TarjetaKpi}">
+                <VerticalStackLayout>
+                    <Label Text="Valor acumulado (lock)" Style="{StaticResource EtiquetaKpi}" />
+                    <Label Text="{Binding ValorTotal, StringFormat='{0:C0}'}" Style="{StaticResource ValorKpi}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource TarjetaKpi}">
+                <VerticalStackLayout>
+                    <Label Text="Tiempo transcurrido" Style="{StaticResource EtiquetaKpi}" />
+                    <Label Text="{Binding Tiempo}" Style="{StaticResource ValorKpi}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource TarjetaKpi}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="La interfaz responde" Style="{StaticResource EtiquetaKpi}" />
+                    <Button Text="{Binding ToquesInterfaz, StringFormat='Tócame: {0}'}" Style="{StaticResource BotonPequeno}"
+                            Command="{Binding ProbarInterfazCommand}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+        </FlexLayout>
+
+        <Grid Grid.Row="4" RowDefinitions="Auto,*" RowSpacing="6">
+            <Label Style="{StaticResource TextoSecundario}">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="Resultados (se agregan con MainThread.BeginInvokeOnMainThread) · Hilo de la interfaz: #" />
+                        <Span Text="{Binding HiloInterfaz}" FontAttributes="Bold" />
+                        <Span Text=" · Hilos de trabajo simultáneos: " />
+                        <Span Text="{Binding HilosSimultaneos}" FontAttributes="Bold" />
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+
+            <CollectionView Grid.Row="1" ItemsSource="{Binding Resultados}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="6" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="Pulse «Iniciar revisión» para comenzar." Style="{StaticResource TextoSecundario}"
+                           HorizontalOptions="Center" Margin="0,20" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:ResultadoRevision">
+                        <Border Style="{StaticResource Tarjeta}" Padding="12,8">
+                            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+                                <Label Grid.RowSpan="2" Text="{Binding Numero, StringFormat='#{0}'}" FontAttributes="Bold"
+                                       VerticalOptions="Center" TextColor="{StaticResource Gray500}" WidthRequest="40" />
+                                <Label Grid.Column="1" Text="{Binding Descripcion}" FontSize="14"
+                                       TextColor="{StaticResource TextoPrincipal}" LineBreakMode="TailTruncation" />
+                                <Label Grid.Column="1" Grid.Row="1" Text="{Binding EstadoStock}" FontSize="12" TextColor="{StaticResource Exito}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding RequiereAtencion}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Peligro}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <VerticalStackLayout Grid.Column="2" Grid.RowSpan="2" VerticalOptions="Center">
+                                    <Label Text="{Binding HiloId, StringFormat='Hilo #{0}'}" FontSize="12" FontAttributes="Bold"
+                                           TextColor="{StaticResource Primary}" HorizontalOptions="End" />
+                                    <Label Text="{Binding Ronda, StringFormat='Ronda {0}'}" FontSize="11"
+                                           TextColor="{StaticResource Gray500}" HorizontalOptions="End" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+    </Grid>
+</ContentPage>

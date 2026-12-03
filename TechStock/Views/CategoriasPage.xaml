@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TechStock.ViewModels"
+             xmlns:m="clr-namespace:TechStock.Models"
+             x:Class="TechStock.Views.CategoriasPage"
+             x:DataType="vm:CategoriasViewModel"
+             Title="{Binding Titulo}">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20,20,20,0" RowSpacing="14">
+
+        <VerticalStackLayout>
+            <Label Text="Categorías" Style="{StaticResource TituloPagina}" />
+            <Label Text="Solo se pueden eliminar categorías que no tienen productos asociados."
+                   Style="{StaticResource SubtituloPagina}" />
+        </VerticalStackLayout>
+
+        <Border Grid.Row="1" Style="{StaticResource Tarjeta}">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="{Binding TituloFormulario}" Style="{StaticResource TituloSeccion}" />
+                <Grid ColumnDefinitions="*,2*" ColumnSpacing="12">
+                    <VerticalStackLayout>
+                        <Label Text="Nombre *" Style="{StaticResource EtiquetaCampo}" />
+                        <Entry Placeholder="Ej. Impresoras" MaxLength="80" Text="{Binding Nombre}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="Descripción" Style="{StaticResource EtiquetaCampo}" />
+                        <Entry Placeholder="Descripción breve de la categoría" MaxLength="250" Text="{Binding Descripcion}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Border Style="{StaticResource CajaError}" IsVisible="{Binding TieneErrores}" Margin="0,6,0,0">
+                    <Label Text="{Binding MensajeValidacion}" TextColor="{StaticResource Peligro}" FontSize="13" />
+                </Border>
+
+                <HorizontalStackLayout Spacing="10" HorizontalOptions="End" Margin="0,8,0,0">
+                    <Button Text="Cancelar edición" Style="{StaticResource BotonSecundario}"
+                            Command="{Binding CancelarEdicionCommand}" IsVisible="{Binding EnEdicion}" />
+                    <Button Text="{Binding TextoBotonGuardar}" Style="{StaticResource BotonPrimario}"
+                            Command="{Binding GuardarCommand}" IsEnabled="{Binding NoEstaOcupado}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Categorias}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="{OnIdiom Phone=1, Default=2}"
+                                 VerticalItemSpacing="12" HorizontalItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <Label Text="No hay categorías registradas." Style="{StaticResource TextoSecundario}"
+                       HorizontalOptions="Center" Margin="0,30" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:Categoria">
+                    <Border Style="{StaticResource Tarjeta}">
+                        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="6">
+                            <Label Text="{Binding Nombre}" Style="{StaticResource TituloTarjeta}" />
+                            <Border Grid.Column="1" Style="{StaticResource Chip}">
+                                <Label Text="{Binding CantidadProductos, StringFormat='{0} productos'}" Style="{StaticResource TextoChip}" />
+                            </Border>
+                            <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Descripcion}"
+                                   Style="{StaticResource TextoSecundario}" MaxLines="2" />
+                            <HorizontalStackLayout Grid.Row="2" Grid.ColumnSpan="2" Spacing="8" HorizontalOptions="End">
+                                <Button Text="Editar" Style="{StaticResource BotonPequeno}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CategoriasViewModel}}, Path=EditarCommand, x:DataType=vm:CategoriasViewModel}"
+                                        CommandParameter="{Binding .}" />
+                                <Button Text="Eliminar" Style="{StaticResource BotonPequenoPeligro}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CategoriasViewModel}}, Path=EliminarCommand, x:DataType=vm:CategoriasViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="20" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="2" IsRunning="{Binding EstaOcupado}" IsVisible="{Binding EstaOcupado}"
+                           Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="TechStock.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:TechStock.Views"
+    Title="TechStock"
+    FlyoutBehavior="{OnIdiom Phone=Flyout, Default=Locked}"
+    FlyoutWidth="230"
+    Shell.BackgroundColor="{StaticResource Oscuro}"
+    Shell.ForegroundColor="White"
+    Shell.TitleColor="White"
+    Shell.UnselectedColor="{StaticResource Gray400}">
+
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20,28,20,20" Spacing="2" BackgroundColor="{StaticResource Oscuro}">
+            <Label Text="TechStock" FontSize="24" FontAttributes="Bold" TextColor="White" />
+            <Label Text="Inventario de tecnología" FontSize="13" TextColor="{StaticResource Gray400}" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+
+    <Shell.FlyoutFooter>
+        <Label Padding="20,12" FontSize="11" TextColor="{StaticResource Gray500}"
+               Text="Tecnologías de Programación · MSC" />
+    </Shell.FlyoutFooter>
+
+    <ShellContent Title="Inicio" Route="inicio" ContentTemplate="{DataTemplate views:InicioPage}" />
+    <ShellContent Title="Productos" Route="productos" ContentTemplate="{DataTemplate views:ProductosPage}" />
+    <ShellContent Title="Categorías" Route="categorias" ContentTemplate="{DataTemplate views:CategoriasPage}" />
+    <ShellContent Title="Reportes" Route="reportes" ContentTemplate="{DataTemplate views:ReportesPage}" />
+    <ShellContent Title="Procesamiento" Route="procesamiento" ContentTemplate="{DataTemplate views:ProcesamientoPage}" />
+
+</Shell>

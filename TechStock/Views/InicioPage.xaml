@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TechStock.ViewModels"
+             xmlns:m="clr-namespace:TechStock.Models"
+             x:Class="TechStock.Views.InicioPage"
+             x:DataType="vm:InicioViewModel"
+             Title="{Binding Titulo}">
+
+    <Grid>
+        <CollectionView ItemsSource="{Binding ProductosBajoStock}" SelectionMode="None" Margin="24,0">
+
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="16" Padding="0,24,0,12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout>
+                            <Label Text="Panel de inventario" Style="{StaticResource TituloPagina}" />
+                            <Label Text="Resumen general del inventario de la tienda" Style="{StaticResource SubtituloPagina}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Actualizar" Style="{StaticResource BotonSecundario}"
+                                Command="{Binding CargarCommand}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                        <Border Style="{StaticResource TarjetaKpi}">
+                            <VerticalStackLayout>
+                                <Label Text="Productos" Style="{StaticResource EtiquetaKpi}" />
+                                <Label Text="{Binding TotalProductos}" Style="{StaticResource ValorKpi}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource TarjetaKpi}">
+                            <VerticalStackLayout>
+                                <Label Text="Categorías" Style="{StaticResource EtiquetaKpi}" />
+                                <Label Text="{Binding TotalCategorias}" Style="{StaticResource ValorKpi}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource TarjetaKpi}">
+                            <VerticalStackLayout>
+                                <Label Text="Piezas en almacén" Style="{StaticResource EtiquetaKpi}" />
+                                <Label Text="{Binding TotalExistencias, StringFormat='{0:N0}'}" Style="{StaticResource ValorKpi}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource TarjetaKpi}">
+                            <VerticalStackLayout>
+                                <Label Text="Valor del inventario" Style="{StaticResource EtiquetaKpi}" />
+                                <Label Text="{Binding ValorInventario, StringFormat='{0:C0}'}" Style="{StaticResource ValorKpi}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </FlexLayout>
+
+                    <Label Text="Accesos rápidos" Style="{StaticResource TituloSeccion}" />
+                    <FlexLayout Wrap="Wrap">
+                        <Button Text="+ Nuevo producto" Style="{StaticResource BotonPrimario}" Margin="0,0,10,10"
+                                Command="{Binding NuevoProductoCommand}" />
+                        <Button Text="Productos" Style="{StaticResource BotonAccesoRapido}"
+                                Command="{Binding IrACommand}" CommandParameter="productos" />
+                        <Button Text="Categorías" Style="{StaticResource BotonAccesoRapido}"
+                                Command="{Binding IrACommand}" CommandParameter="categorias" />
+                        <Button Text="Reportes" Style="{StaticResource BotonAccesoRapido}"
+                                Command="{Binding IrACommand}" CommandParameter="reportes" />
+                        <Button Text="Procesamiento" Style="{StaticResource BotonAccesoRapido}"
+                                Command="{Binding IrACommand}" CommandParameter="procesamiento" />
+                    </FlexLayout>
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Productos que requieren reabastecimiento" Style="{StaticResource TituloSeccion}" />
+                        <Label Style="{StaticResource TextoSecundario}"
+                               Text="Cada tipo de producto tiene su propio stock mínimo y su propia recomendación (polimorfismo)." />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <Label Text="No hay productos con stock bajo." Style="{StaticResource TextoSecundario}"
+                       HorizontalOptions="Center" Margin="0,20" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:ElementoInventario">
+                    <Border Style="{StaticResource Tarjeta}" Padding="14,10">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding Nombre}" Style="{StaticResource TituloTarjeta}" />
+                            <Label Grid.Row="1" Text="{Binding EstadoStock}" FontSize="13" TextColor="{StaticResource Peligro}" />
+                            <Border Grid.Column="1" Grid.RowSpan="2" Style="{StaticResource Chip}" VerticalOptions="Center">
+                                <Label Text="{Binding TipoDescripcion}" Style="{StaticResource TextoChip}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="24" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <ActivityIndicator IsRunning="{Binding EstaOcupado}" IsVisible="{Binding EstaOcupado}"
+                           Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

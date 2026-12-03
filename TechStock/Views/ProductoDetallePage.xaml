@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TechStock.ViewModels"
+             xmlns:m="clr-namespace:TechStock.Models"
+             x:Class="TechStock.Views.ProductoDetallePage"
+             x:DataType="vm:ProductoDetalleViewModel"
+             Title="Detalle del producto">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="16" MaximumWidthRequest="900">
+
+                <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding HayProducto}" Padding="20">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{Binding Producto.Nombre}" Style="{StaticResource TituloPagina}" />
+
+                        <HorizontalStackLayout Spacing="6">
+                            <Border Style="{StaticResource Chip}">
+                                <Label Text="{Binding Producto.TipoDescripcion}" Style="{StaticResource TextoChip}" />
+                            </Border>
+                            <Border Style="{StaticResource Chip}" BackgroundColor="{StaticResource Gray100}">
+                                <Label Text="{Binding Producto.NombreCategoria}" Style="{StaticResource TextoChip}" TextColor="{StaticResource Gray600}" />
+                            </Border>
+                            <Border Style="{StaticResource Chip}" BackgroundColor="{StaticResource Gray100}">
+                                <Label Text="{Binding Producto.Id, StringFormat='ID {0}'}" Style="{StaticResource TextoChip}" TextColor="{StaticResource Gray600}" />
+                            </Border>
+                        </HorizontalStackLayout>
+
+                        <Label Text="{Binding Producto.Descripcion}" FontSize="15" TextColor="{StaticResource Gray600}" />
+
+                        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="12">
+                            <Label Text="Precio" Style="{StaticResource EtiquetaKpi}" />
+                            <Label Grid.Row="1" Text="{Binding Producto.Precio, StringFormat='{0:C}'}" Style="{StaticResource ValorKpi}" FontSize="20" />
+
+                            <Label Grid.Column="1" Text="Existencias" Style="{StaticResource EtiquetaKpi}" />
+                            <Label Grid.Column="1" Grid.Row="1" Text="{Binding Producto.Existencias}" Style="{StaticResource ValorKpi}" FontSize="20" />
+
+                            <Label Grid.Column="2" Text="Valor en inventario" Style="{StaticResource EtiquetaKpi}" />
+                            <Label Grid.Column="2" Grid.Row="1" Text="{Binding Producto.ValorInventario, StringFormat='{0:C}'}" Style="{StaticResource ValorKpi}" FontSize="20" />
+
+                            <Label Grid.Row="2" Text="Stock mínimo" Style="{StaticResource EtiquetaKpi}" Margin="0,10,0,0" />
+                            <Label Grid.Row="3" Text="{Binding Producto.StockMinimo}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
+
+                            <Label Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="2" Text="Dato propio del tipo" Style="{StaticResource EtiquetaKpi}" Margin="0,10,0,0" />
+                            <Label Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="3" Text="{Binding Producto.DetalleEspecifico}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
+                        </Grid>
+
+                        <Label Text="{Binding Producto.EstadoStock}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Exito}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding Producto.RequiereReabastecimiento}" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource Peligro}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+
+                        <HorizontalStackLayout Spacing="10">
+                            <Button Text="Editar producto" Style="{StaticResource BotonPrimario}" Command="{Binding EditarCommand}" />
+                            <Button Text="Eliminar" Style="{StaticResource BotonPeligro}" Command="{Binding EliminarCommand}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding HayProducto}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Registrar movimiento" Style="{StaticResource TituloSeccion}" />
+                        <Label Style="{StaticResource TextoSecundario}"
+                               Text="Registre entradas o salidas de mercancía. Las existencias se actualizan automáticamente." />
+                        <Grid ColumnDefinitions="120,*" ColumnSpacing="10">
+                            <Entry Placeholder="Cantidad" Keyboard="Numeric" Text="{Binding CantidadMovimiento}" />
+                            <Entry Grid.Column="1" Placeholder="Motivo (opcional): venta, compra a proveedor..."
+                                   MaxLength="150" Text="{Binding MotivoMovimiento}" />
+                        </Grid>
+                        <HorizontalStackLayout Spacing="10">
+                            <Button Text="+ Registrar entrada" Style="{StaticResource BotonExito}" Command="{Binding RegistrarEntradaCommand}" />
+                            <Button Text="− Registrar salida" Style="{StaticResource BotonPeligro}" Command="{Binding RegistrarSalidaCommand}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Historial de movimientos" Style="{StaticResource TituloSeccion}" IsVisible="{Binding HayProducto}" />
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Movimientos}">
+                    <BindableLayout.EmptyView>
+                        <Label Text="Este producto no tiene movimientos." Style="{StaticResource TextoSecundario}" />
+                    </BindableLayout.EmptyView>
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="m:MovimientoInventario">
+                            <Border Style="{StaticResource Tarjeta}" Padding="14,10">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                    <Border Style="{StaticResource Chip}" BackgroundColor="{StaticResource PeligroSuave}" VerticalOptions="Center">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding EsEntrada}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource ExitoSuave}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Tipo}" Style="{StaticResource TextoChip}" TextColor="{StaticResource Peligro}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding EsEntrada}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource Exito}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1">
+                                        <Label Text="{Binding Motivo}" FontSize="14" TextColor="{StaticResource TextoPrincipal}" />
+                                        <Label Text="{Binding Fecha, StringFormat='{0:dd/MM/yyyy HH:mm}'}" Style="{StaticResource TextoSecundario}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2" Text="{Binding CantidadConSigno}" FontSize="18" FontAttributes="Bold"
+                                           VerticalOptions="Center" TextColor="{StaticResource TextoPrincipal}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator IsRunning="{Binding EstaOcupado}" IsVisible="{Binding EstaOcupado}"
+                           Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

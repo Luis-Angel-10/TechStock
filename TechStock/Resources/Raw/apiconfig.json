@@ -1,0 +1,5 @@
+{
+  "UrlWindows": "https://localhost:7240/",
+  "UrlAndroid": "http://192.168.1.72:5282/",
+  "TiempoEsperaSegundos": 15
+}

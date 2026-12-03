@@ -1,0 +1,12 @@
+ProjectPath=C:\TechStock\TechStock\TechStock.csproj
+TargetFramework=net10.0-android
+Configuration=Debug
+AndroidSdkDirectory=C:\Users\Destr\AppData\Local\Android\Sdk
+_AndroidSdkDirectory=C:\Users\Destr\AppData\Local\Android\Sdk\
+JavaSdkDirectory=C:\Program Files\Java\jdk-24
+_JavaSdkDirectory=C:\Program Files\Java\jdk-24\
+RuntimeIdentifiers=android-arm64
+android-x64
+MauiWorkloadVersion=10.0.110
+AndroidIncludeDebugSymbols=True
+DebugSymbols=true

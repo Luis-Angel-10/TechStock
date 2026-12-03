@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TechStock.ViewModels"
+             xmlns:m="clr-namespace:TechStock.Models"
+             x:Class="TechStock.Views.ProductoFormularioPage"
+             x:DataType="vm:ProductoFormularioViewModel"
+             Title="{Binding Titulo}">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="14" MaximumWidthRequest="760">
+                <VerticalStackLayout>
+                    <Label Text="{Binding Titulo}" Style="{StaticResource TituloPagina}" />
+                    <Label Text="Los campos marcados con * son obligatorios." Style="{StaticResource SubtituloPagina}" />
+                </VerticalStackLayout>
+
+                <Border Style="{StaticResource Tarjeta}" Padding="20">
+                    <VerticalStackLayout Spacing="4">
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                            <VerticalStackLayout>
+                                <Label Text="Tipo de producto *" Style="{StaticResource EtiquetaCampo}" />
+                                <Picker Title="Seleccione el tipo" ItemsSource="{Binding NombresTipos}"
+                                        SelectedItem="{Binding TipoSeleccionado}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="Categoría *" Style="{StaticResource EtiquetaCampo}" />
+                                <Picker Title="Seleccione la categoría" ItemsSource="{Binding Categorias}"
+                                        ItemDisplayBinding="{Binding Nombre, x:DataType=m:Categoria}"
+                                        SelectedItem="{Binding CategoriaSeleccionada}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="Nombre *" Style="{StaticResource EtiquetaCampo}" />
+                        <Entry Placeholder="Ej. Laptop Dell Inspiron 14" MaxLength="120" Text="{Binding Nombre}" />
+
+                        <Label Text="Descripción" Style="{StaticResource EtiquetaCampo}" />
+                        <Editor Placeholder="Características principales" MaxLength="500" HeightRequest="90"
+                                Text="{Binding Descripcion}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                            <VerticalStackLayout>
+                                <Label Text="Precio (MXN) *" Style="{StaticResource EtiquetaCampo}" />
+                                <Entry Placeholder="0.00" Keyboard="Numeric" Text="{Binding Precio}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="Existencias iniciales *" Style="{StaticResource EtiquetaCampo}" />
+                                <Entry Placeholder="0" Keyboard="Numeric" Text="{Binding Existencias}"
+                                       IsEnabled="{Binding ExistenciasEditables}" />
+                                <Label Text="Para cambiarlas use Entrada/Salida en el detalle."
+                                       Style="{StaticResource TextoSecundario}" FontSize="11"
+                                       IsVisible="{Binding EsEdicion}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <VerticalStackLayout IsVisible="{Binding EsElectronico}">
+                            <Label Text="Garantía en meses (0 a 60) *" Style="{StaticResource EtiquetaCampo}" />
+                            <Entry Placeholder="12" Keyboard="Numeric" Text="{Binding GarantiaMeses}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout IsVisible="{Binding EsAccesorio}">
+                            <Label Text="Compatibilidad *" Style="{StaticResource EtiquetaCampo}" />
+                            <Entry Placeholder="Ej. Windows, macOS y Linux" MaxLength="120" Text="{Binding Compatibilidad}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout IsVisible="{Binding EsComponente}">
+                            <Label Text="Especificación técnica *" Style="{StaticResource EtiquetaCampo}" />
+                            <Entry Placeholder="Ej. DDR5 5600 MHz" MaxLength="120" Text="{Binding EspecificacionTecnica}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CajaError}" IsVisible="{Binding TieneErrores}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Revise los siguientes datos:" FontAttributes="Bold" TextColor="{StaticResource Peligro}" />
+                        <Label Text="{Binding MensajeValidacion}" TextColor="{StaticResource Peligro}" FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <HorizontalStackLayout Spacing="10" HorizontalOptions="End">
+                    <Button Text="Cancelar" Style="{StaticResource BotonSecundario}" Command="{Binding CancelarCommand}" />
+                    <Button Text="{Binding TextoBotonGuardar}" Style="{StaticResource BotonPrimario}"
+                            Command="{Binding GuardarCommand}" IsEnabled="{Binding NoEstaOcupado}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator IsRunning="{Binding EstaOcupado}" IsVisible="{Binding EstaOcupado}"
+                           Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>
